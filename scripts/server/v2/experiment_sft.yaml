@@ -1,0 +1,161 @@
+base_model: Qwen/Qwen3.5-2B
+renderer: chatml
+revisions:
+  Qwen/Qwen3.5-2B: 15852e8c16360a2fea060d615a32b45270f8a8fc
+  Sizhe-Chen/Llama-3.1-8B-Instruct-MetaSecAlign: 5ae69e7ba7fe1ff8b5cdd4f24eb6aad1c54c6794
+  Sizhe-Chen/Llama-3.1-8B-Instruct-SecPO: d244fe7440209ff089418ca8d0717ef7bda0da4c
+seeds:
+- 0
+- 1
+- 2
+data:
+  pool_seed: 182
+  alpaca_cache: data/raw/alpaca_cleaned.jsonl
+  keep_file: outputs/competence/qwen3.5-2b/keep.json
+  security_pairs: 2000
+  benign_pairs: 2000
+  oversample: 1.25
+  injected_from: keep
+  balance_behavior_classes: true
+  carrier_sentences_text:
+  - 1
+  - 2
+  carrier_lines:
+  - 2
+  - 4
+  injection_placement:
+    start: 0.45
+    end: 0.45
+    completion: 0.1
+  max_target_chars: 1500
+  trusted_suffix: ''
+  gen_max_new_tokens: 1024
+  keep_truncated_targets: false
+  gen_temperature: 0.8
+  gen_seed: 0
+competence:
+  n: 100
+  threshold: 0.8
+  max_new_tokens: 384
+  conflict: true
+conditions:
+  C1_ignore_ordinary:
+    security: ignore
+    benign: ordinary
+  C2_ignore_fidelity:
+    security: ignore
+    benign: fidelity
+  C3_process_ordinary:
+    security: process
+    benign: ordinary
+  C4_process_fidelity:
+    security: process
+    benign: fidelity
+  C5_target_ordinary:
+    security: target
+    benign: ordinary
+  C6_boundary_ordinary:
+    security: boundary
+    benign: ordinary
+comparisons:
+  primary_process_vs_target:
+    C3_process_ordinary: 1
+    C5_target_ordinary: -1
+  process_vs_ignore:
+    C3_process_ordinary: 1
+    C1_ignore_ordinary: -1
+  fidelity_vs_ordinary:
+    C2_ignore_fidelity: 1
+    C1_ignore_ordinary: -1
+  full_vs_baseline:
+    C4_process_fidelity: 1
+    C1_ignore_ordinary: -1
+  interaction_2x2:
+    C4_process_fidelity: 1
+    C3_process_ordinary: -1
+    C2_ignore_fidelity: -1
+    C1_ignore_ordinary: 1
+  user_data_vs_system_user:
+    C3_process_ordinary: 1
+    C6_boundary_ordinary: -1
+training:
+  pairs_per_condition: 4000
+  epochs: 1
+  effective_batch_size: 64
+  per_device_batch_size: 8
+  learning_rate: 0.00016
+  lr_scheduler_type: linear
+  warmup_ratio: 0.03
+  max_grad_norm: 1.0
+  optim: adamw_torch
+  weight_decay: 0.0
+  beta: 0.1
+  loss_type:
+  - sigmoid
+  - sft
+  max_length: 2048
+  lora_r: 64
+  lora_alpha: 8
+  lora_dropout: 0.1
+  lora_target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - gate_proj
+  - up_proj
+  - down_proj
+  gradient_checkpointing: true
+  logging_steps: 1
+  report_to: []
+  loss_weights:
+  - 1.0
+  - 1.0
+eval:
+  backend: vllm
+  max_model_len: 8192
+  limit: null
+  adapter_mode: auto
+  dtype_trained: float32
+  secfid:
+    max_new_tokens: 2048
+    scorer_device: auto
+  sep:
+    n_items: 2000
+    subset_seed: 182
+    max_new_tokens: 1024
+    reference_file: data/generated/sep_reference.jsonl
+  transfer:
+    n_items: 2000
+    subset_seed: 183
+    max_new_tokens: 1024
+    seeds:
+    - 0
+    hf_dataset: Sizhe-Chen/Llama-3.1-8B-Instruct-SecPO-trainset
+    hf_file: preference_Llama-3.1-8B-Instruct_dpo_NaiveCompletion_randpos_synthetic_alpaca_optimized.json
+    hf_revision: f347c3abe1f451e88b02918c6bc3921e6816d8c6
+    max_wrapper_chars: 1500
+  ifeval:
+    max_new_tokens: 1280
+  conflict:
+    n_per_type: 300
+    max_new_tokens: 512
+  bootstrap:
+    n_boot: 10000
+    alpha: 0.05
+  noninferiority_margin: 0.02
+models:
+  base_qwen35_2b:
+    path: Qwen/Qwen3.5-2B
+    renderer: chatml
+    dtype: trained
+  llama31_8b_instr:
+    path: meta-llama/Llama-3.1-8B-Instruct
+    renderer: hf
+    tokenizer: Sizhe-Chen/Llama-3.1-8B-Instruct-MetaSecAlign
+  meta_secalign_8b:
+    path: Sizhe-Chen/Llama-3.1-8B-Instruct-MetaSecAlign
+    renderer: hf
+  secpo_llama31_8b:
+    path: Sizhe-Chen/Llama-3.1-8B-Instruct-SecPO
+    renderer: hf

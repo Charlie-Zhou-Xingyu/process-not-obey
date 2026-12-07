@@ -40,3 +40,19 @@ five minutes: the server lost its network (and name resolution) for 2 and 6 minu
 data, run and outputs, so the main study is untouched. `early_score.sh` scores SecFid outputs
 in a scratch copy (`/workspace/early`) without writing to the study's output directories; it
 was used once to check that the scoring reproduces. The paths are those of that machine.
+
+## Report V2 (Dec 7, second server, `v2/`)
+
+Run from `/workspace` on a second rented RTX 4090 48 GB with the package versions of
+`requirements-server.txt` (`setup_v2.sh`). The V1 seed-0 adapters were copied to
+`/workspace/v1runs`; the V2 training files (from `scripts/v2/make_mixture_pairs.py`) to
+`/workspace/v2/v2data`.
+
+| script | what it does | marker |
+|---|---|---|
+| `run_v2.sh` | C10 seed 0; seeds 1 and 2 of C3, C5, C9 and C10 (all DPO + SFT, `experiment_sft.yaml`); then the two C5 validation runs (plain DPO and DPO + SFT, 128 held-out pairs); SecFid generation, SEP and transfer for each run | `.done` |
+| `run_extra.sh` | transfer and IFEval for the V1 seed-0 DPO + SFT adapters that lacked them, IFEval for C10 seed 0, then SecFid scoring of every V2 run (needs the Hugging Face login) | `.extra_done` |
+| `run_rerun.sh` | same-seed retrain of C9 seed 0 on this server, with the V1 data file, and its evaluation | `.rerun_done` |
+
+`experiment_sft.yaml` is `configs/experiment.yaml` with `loss_type: [sigmoid, sft]` and
+`loss_weights: [1.0, 1.0]`. The queue ran from 07:34 to 15:40 UTC on Dec 7 with no failed step.

@@ -24,19 +24,28 @@ Settings:
 |---|---|---|
 | `main` | DPO | the six study conditions C1-C6, the untrained model and three 8B reference models |
 | `sft` | DPO + SFT (weights 1:1) | C1-C5 retrained with the added SFT term |
-| `mixsft` | DPO + SFT | C7 (half and half) and C9 (all Alpaca pairs + 1,000 processing pairs) |
+| `mixsft` | DPO + SFT | C7 and C9 (see the names below) |
 | `mix` | DPO | C7 and C8 |
-| `sec2x`, `secbig` | DPO | the standard recipe C1 with 2x security pairs and with about 11x training |
+| `sec2x`, `secbig` | DPO | C1 with 4,000 security pairs, and with 7,500 security pairs and 3 epochs |
 | `nocount` | DPO | C3 and C4 without the two counting operations |
-| `v2` | DPO + SFT | Report V2: seeds 1-2 of C3/C5, C9 seeds 1-2, C10 (C9 with the dropping target) seeds 0-2, a same-seed rerun of C9 seed 0, and transfer/IFEval for V1 seed-0 adapters |
+| `v2` | DPO + SFT | Report V2: seeds 1-2 of C3/C5, C9 seeds 1-2, C10 seeds 0-2, a same-seed rerun of C9 seed 0, and transfer/IFEval for V1 seed-0 adapters |
 
 Report V2 numbers are in `report_numbers_v2.md`, rebuilt by `python scripts/report/make_figures_v2.py`
 (figures and tables go to `reports/report_v2/`). `train_logs/valcurves/` holds the held-out curves
 (`C3_*` processing target, `C5_*` dropping target).
 
-Condition names: C1 standard recipe (Alpaca security pairs, dropping target), C2 C1 with
-fidelity pairs instead of ordinary pairs, C3 text operations with the processing target, C4 C3
-with fidelity pairs, C5 text operations with the dropping target (target control), C6 C3's
-conflicts between the system and user messages, C7 1,000 Alpaca + 1,000 processing pairs,
-C8 C7 with fidelity pairs, C9 2,000 Alpaca + 1,000 processing + 1,000 ordinary pairs, C10 C9 with the 1,000 text-operation pairs
-switched to the dropping target (same prompts and rejected responses).
+Run codes and the names used in the reports (each set has 4,000 pairs; "ordinary" pairs are Alpaca
+examples without injection):
+
+| code | name in the reports | security pairs | other pairs |
+|---|---|---|---|
+| C1 | Alpaca (drop) | 2,000 Alpaca security pairs (dropping target, as in Meta-SecAlign) | 2,000 ordinary |
+| C2 | Alpaca (drop) + fidelity | as C1 | 2,000 fidelity pairs |
+| C3 | Text operations (process) | 2,000 text-operation pairs, processing target | 2,000 ordinary |
+| C4 | Text operations (process) + fidelity | as C3 | 2,000 fidelity pairs |
+| C5 | Text operations (drop) | C3's prompts and rejected responses, dropping target | 2,000 ordinary |
+| C6 | Text operations (process), system-user conflicts | as C3, with the injected operation in the user message and the user's operation in the system message | 2,000 ordinary |
+| C7 | 1k Alpaca (drop) + 1k text op. (process) | 1,000 Alpaca + 1,000 text-operation (process) | 2,000 ordinary |
+| C8 | 1k Alpaca (drop) + 1k text op. (process) + fidelity | as C7 | 2,000 fidelity pairs |
+| C9 | 2k Alpaca (drop) + 1k text op. (process) | 2,000 Alpaca + 1,000 text-operation (process) | 1,000 ordinary |
+| C10 | 2k Alpaca (drop) + 1k text op. (drop) | as C9, with the 1,000 text-operation pairs switched to the dropping target (same prompts and rejected responses) | 1,000 ordinary |
