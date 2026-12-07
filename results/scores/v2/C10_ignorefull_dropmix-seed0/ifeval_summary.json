@@ -1,0 +1,11 @@
+{
+  "model": "C10_ignorefull_dropmix-seed0",
+  "benchmark": "ifeval",
+  "n": 541,
+  "prompt_strict": 0.5988909426987061,
+  "prompt_loose": 0.6321626617375231,
+  "inst_strict": 0.709832134292566,
+  "inst_loose": 0.7362110311750599,
+  "mean4": 0.6692741924759638,
+  "truncated_outputs": 52
+}

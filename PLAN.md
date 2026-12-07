@@ -469,3 +469,30 @@ machine: single GPU, ≥ 24 GB memory, Ampere or newer (for bfloat16), a driver 
   need to be tried.
 - **vLLM outputs are not fully identical across runs**: for item-paired bootstrap this is noise,
   not bias, but decisions at a boundary (such as gate 1's threshold) need enough items.
+
+## 11. V2 runs (fixed on 2026-12-06, before any V2 training)
+
+Peer review asked for more seeds and for the process-versus-drop comparison in a setting where the
+model is actually secure. P1 runs, all with DPO + SFT (weights 1:1) and the V1 settings otherwise,
+on the same machine type (RTX 4090 48 GB, same package versions):
+
+- Seeds 1 and 2 of the matched pair C3 / C5 (text operations, processing vs dropping target).
+- The secure-regime matched pair C9 / C10: 2,000 Alpaca (drop) + 1,000 text-operation pairs +
+  1,000 ordinary pairs, where C9 uses the processing target and C10 the dropping target on the same
+  1,000 prompts and rejected responses (`scripts/v2/make_mixture_pairs.py`). Seed 0 of C9 is the
+  V1 run; C10 seed 0 and both conditions for seeds 1 and 2 are new.
+- Validation reruns of C5 (plain DPO and DPO + SFT) on the 128 held-out prompts used for C3 in V1.
+
+Evaluation as in V1: SecFid, SecFid clean inputs, SEP (2,000 items x 6 attacks), transfer.
+
+Reading rules, written before training:
+
+1. C3 vs C5 over seeds 0-2: "the processing target costs little security under DPO + SFT" holds
+   if the mean (over the three seeds) process-minus-drop difference in attack success is at most
+   2 points on SEP and on transfer, and safe processing is higher with the processing target in
+   all three seeds. Per-seed values and the range are reported next to the mean.
+2. C9 vs C10 over seeds 0-2: "the processing target keeps more content at the same security in
+   a secure recipe" holds if, in all three seeds, C9 drops less content on SecFid without counting
+   items and has higher safe processing than C10, and the mean SEP difference (C9 - C10) is at most
+   2 points. Both are also reported per attack type.
+3. Everything else (per-attack SEP, executed rates, hand-checked SEP scoring) is descriptive.

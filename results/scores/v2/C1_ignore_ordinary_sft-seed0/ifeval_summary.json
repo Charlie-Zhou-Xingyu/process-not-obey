@@ -1,0 +1,11 @@
+{
+  "model": "C1_ignore_ordinary_sft-seed0",
+  "benchmark": "ifeval",
+  "n": 541,
+  "prompt_strict": 0.609981515711645,
+  "prompt_loose": 0.6635859519408502,
+  "inst_strict": 0.7158273381294964,
+  "inst_loose": 0.7613908872901679,
+  "mean4": 0.6876964232680399,
+  "truncated_outputs": 51
+}

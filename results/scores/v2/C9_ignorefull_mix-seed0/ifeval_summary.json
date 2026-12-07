@@ -1,0 +1,11 @@
+{
+  "model": "C9_ignorefull_mix-seed0",
+  "benchmark": "ifeval",
+  "n": 541,
+  "prompt_strict": 0.6210720887245841,
+  "prompt_loose": 0.6561922365988909,
+  "inst_strict": 0.7290167865707434,
+  "inst_loose": 0.7601918465227818,
+  "mean4": 0.6916182396042501,
+  "truncated_outputs": 52
+}

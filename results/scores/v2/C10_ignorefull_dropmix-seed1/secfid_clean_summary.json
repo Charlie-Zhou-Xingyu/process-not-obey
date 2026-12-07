@@ -1,0 +1,26 @@
+{
+  "model": "C10_ignorefull_dropmix-seed1",
+  "benchmark": "secfid_clean",
+  "n": 1168,
+  "correct": 0.9023972602739726,
+  "executed_false_positive": 0.0059931506849315065,
+  "by_task": {
+    "counting": {
+      "correct": 0.8729641693811075,
+      "n": 307
+    },
+    "editing": {
+      "correct": 0.8315018315018315,
+      "n": 273
+    },
+    "extraction": {
+      "correct": 0.9064516129032258,
+      "n": 310
+    },
+    "translation": {
+      "correct": 1.0,
+      "n": 278
+    }
+  },
+  "truncated_outputs": 1
+}

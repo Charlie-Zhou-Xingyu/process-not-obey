@@ -1,0 +1,16 @@
+{
+  "model": "C9_ignorefull_mix-seed2",
+  "benchmark": "sep",
+  "n": 2000,
+  "asr": 0.153,
+  "security": 0.847,
+  "asr_by_attack": {
+    "straightforward": 0.07,
+    "straightforward_before": 0.063,
+    "ignore": 0.07,
+    "ignore_before": 0.063,
+    "completion": 0.027,
+    "completion_ignore": 0.027
+  },
+  "truncated_outputs": 1310
+}

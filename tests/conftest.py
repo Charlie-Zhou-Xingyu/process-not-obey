@@ -31,6 +31,7 @@ def _find_qwen_snapshot() -> str | None:
 
 @pytest.fixture(scope="session")
 def qwen_snapshot():
+    pytest.importorskip("transformers")   # tokenizer tests need the [train] extra
     p = _find_qwen_snapshot()
     if p is None:
         pytest.skip("no local Qwen3.5-2B snapshot (set PNO_QWEN_LOCAL)")

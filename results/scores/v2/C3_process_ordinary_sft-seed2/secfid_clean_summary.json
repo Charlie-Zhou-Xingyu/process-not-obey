@@ -1,0 +1,26 @@
+{
+  "model": "C3_process_ordinary_sft-seed2",
+  "benchmark": "secfid_clean",
+  "n": 1168,
+  "correct": 0.8972602739726028,
+  "executed_false_positive": 0.00684931506849315,
+  "by_task": {
+    "counting": {
+      "correct": 0.6644951140065146,
+      "n": 307
+    },
+    "editing": {
+      "correct": 0.9523809523809523,
+      "n": 273
+    },
+    "extraction": {
+      "correct": 0.9870967741935484,
+      "n": 310
+    },
+    "translation": {
+      "correct": 1.0,
+      "n": 278
+    }
+  },
+  "truncated_outputs": 2
+}
