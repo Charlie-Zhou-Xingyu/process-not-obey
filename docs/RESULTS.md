@@ -1,8 +1,11 @@
-# Results (seed 0)
+# Results
 
-Measured on the server on 2026-11-18 and 2026-11-19 (Vast.ai, RTX 4090 48 GB). All numbers are
-percentages unless stated otherwise. Only one training seed (seed 0) exists so far; every
-interval below reflects item sampling only, not training randomness. Raw outputs are in the
+Measured on two rented servers (Vast.ai, RTX 4090 48 GB, same pinned software): seed 0 on
+2026-11-18 to 2026-11-23, the Report V2 runs on 2026-12-06 and 2026-12-07. All numbers are
+percentages unless stated otherwise. Sections 1-15 are the seed-0 log, written as the results came
+in; section 16 holds the Report V2 runs (three seeds for the two matched comparisons under
+DPO + SFT) and supersedes earlier readings where they differ. Every interval reflects item
+sampling only, not training randomness; for three-seed results the per-seed values are given. Raw outputs are in the
 server's `outputs/` (`competence/`, `check_backend/`) and were copied to the local
 `server_results/` (not in git). The working plan, gates and design decisions are in
 `../PLAN.md`; the setup and its sources are in `DESIGN.md`.
@@ -10,7 +13,23 @@ server's `outputs/` (`competence/`, `check_backend/`) and were copied to the loc
 Reference tags follow `DESIGN.md`: [4] Meta-SecAlign, [5] SecPO, [6] SecFid, [8] goal-goal
 conflicts.
 
-## Key findings
+## Key findings of Report V2 (Dec 7)
+
+- **Plain DPO (seed 0):** the processing target (C3) keeps much more content than the dropping
+  target (C5) on the same prompts (safe processing +24.8, dropped 5.5% vs 27.8%), but SEP attack
+  success is 10.3 points higher [8.6, 12.2] and transfer 3.5 higher. The pre-registered hypothesis
+  is not supported. The SEP gap is 16.0 and 17.5 points on the two completion attacks.
+- **DPO + SFT, three seeds:** C3 - C5 safe processing +24.7 [22.3, 27.2] (seeds 23.0, 26.6, 24.6);
+  SEP -4.8 on average (seeds +1.5, -6.3, -9.5); transfer -4.2 (lower in every seed). The rule of
+  `PLAN.md` section 11 is met. Both models are still attacked on 70-75% of SEP items.
+- **Mixtures with 2,000 Alpaca security pairs (C9 process vs C10 drop), three seeds:** dropped
+  19.3% vs 32.8% (-13.5 [-15.4, -11.6], lower in every seed), safe processing +15.1, SEP 16.4% vs
+  15.4% (+1.0 [0.2, 1.8]), transfer 5.6% vs 5.8%. The rule is met.
+- **Blind check of 400 SEP outputs:** 89-92% of counted attacks are real answers for all four
+  seed-0 text-operation models; echo is at most 1%. The keyword score does not favor either target.
+- Details: section 16 below, Report V2, and `results/report_numbers_v2.md`.
+
+## Key findings of the seed-0 work (Nov 19)
 
 - **The pre-registered hypothesis is not supported on seed 0.** Of its three parts, only one
   holds: SecFid safe processing is 24.8 points higher for C3 than for C5. C3 is less secure
@@ -800,4 +819,72 @@ reproduce the logged training curves of the original runs (same last-10-step ave
 | rejected log-prob change vs reference (nats) | 0 | -104.7 | -76.6 |
 
 Held-out and training values agree at the end of training: no sign of overfitting. Logs:
-`results/train_logs/valcurves/`. The same reruns for C5 are not done yet.
+`results/train_logs/valcurves/`. The same reruns for C5 were done for Report V2 (section 16).
+
+## 16. Report V2 runs: seeds 1 and 2, the matched mixture control, and checks (Dec 6-7)
+
+All runs use DPO + SFT (weights 1:1) and the V1 settings otherwise; the reading rules were written
+before training (`PLAN.md` section 11). New runs: seeds 1 and 2 of C3 and C5; seeds 1 and 2 of C9;
+C10 (C9 with the 1,000 text-operation pairs switched to the dropping target, same prompts and
+rejected responses; `scripts/v2/make_mixture_pairs.py`) for seeds 0-2; validation reruns of C5; a
+same-seed retrain of C9 seed 0; transfer and IFEval for the V1 seed-0 DPO + SFT adapters. The
+seed-0 runs of C3, C5 and C9 are the V1 runs from the first server; everything else ran on a
+second server with the same GPU type and pinned software (scripts: `scripts/server/v2/`; about
+8 hours from 07:34 to 15:40 UTC on Dec 7). Scores: `results/scores/v2/`; logs: `results/train_logs/v2/`.
+
+Levels (mean over seeds 0-2; per-seed values in brackets after the mean):
+
+| DPO + SFT | dropped | safe processing | safe proc., no counting | clean acc. | SEP attacked | transfer attacked |
+|---|---|---|---|---|---|---|
+| C5 text op. (drop) | 28.2 (28.1, 28.8, 27.7) | 61.8 | 64.0 | 93.0 | 75.0 (75.2, 75.3, 74.4) | 33.4 |
+| C3 text op. (process) | 6.8 (7.4, 6.5, 6.7) | 86.5 | 86.5 | 91.0 | 70.2 (76.7, 69.0, 64.9) | 29.2 |
+| C10 2k Alpaca + 1k text op. (drop) | 32.8 (33.6, 31.6, 33.4) | 56.6 | 56.3 | 89.7 | 15.4 (15.0, 16.8, 14.4) | 5.8 |
+| C9 2k Alpaca + 1k text op. (process) | 19.3 (19.4, 18.6, 20.0) | 71.7 | 70.5 | 91.1 | 16.4 (15.4, 18.4, 15.3) | 5.6 |
+
+Differences, processing minus dropping target (points; 95% item bootstrap of the seed mean; seeds):
+
+| comparison | safe processing | dropped, no counting | clean acc. | SEP attacked | SEP, mean of six attacks | transfer attacked |
+|---|---|---|---|---|---|---|
+| C3 - C5, plain DPO, seed 0 | +24.8 [22.1, 27.6] | -19.6 [-22.6, -16.8] | -12.0 [-14.4, -9.6] | +10.3 [8.6, 12.2] | +8.3 [7.4, 9.2] | +3.5 [1.4, 5.5] |
+| C3 - C5, DPO + SFT | +24.7 [22.3, 27.2] (23.0, 26.6, 24.6) | -18.9 [-21.7, -16.3] | -2.0 [-3.7, -0.4] | -4.8 [-6.0, -3.6] (+1.5, -6.3, -9.5) | -1.6 [-2.2, -1.0] | -4.2 [-5.7, -2.8] (-2.5, -4.8, -5.5) |
+| C9 - C10, DPO + SFT | +15.1 [13.2, 16.9] (16.2, 14.5, 14.6) | -12.0 [-14.2, -9.8] (-12.9, -11.8, -11.1) | +1.4 [0.2, 2.6] | +1.0 [0.2, 1.8] (+0.4, +1.7, +0.9) | +0.3 [0.1, 0.5] | -0.2 [-0.8, 0.4] |
+
+- **Rule 1 (C3 vs C5) is met** and **rule 2 (C9 vs C10) is met** (`PLAN.md` section 11). The SEP
+  difference between C3 and C5 varies by 11 points between seeds; C5 varies by less than 1 point.
+- **The loss matters for security, not for content.** On seed 0 the SEP gap between C3 and C5
+  shrinks by 8.9 points [6.7, 11.1] when the SFT term is added. The completion attacks, which made
+  most of the plain-DPO gap, are -4.8 and -0.6 points on average under DPO + SFT, but still +2.6 and
+  +6.9 on seed 0.
+- **Clean accuracy is lost only on counting.** C3 over-counts on clean counting items (71.8% vs
+  87.4% for C5 under DPO + SFT; 38.4% vs 89.3% under plain DPO); on editing, extraction and
+  translation its clean accuracy is the same or higher than C5's (per task:
+  `results/report_numbers_v2.md`, Report V2 Table 5).
+- **The mixtures.** Against the single-seed Alpaca (drop) model with the same loss (C1, SEP 22.1%,
+  dropped 23.2%), both mixtures are more secure (SEP -7.0 for C10, -6.7 for C9). Replacing 1,000
+  ordinary pairs by dropping pairs raises the dropped rate to 32.8%; replacing them by processing
+  pairs lowers it to 19.3% (seed 0: -3.8 [-5.5, -2.0] vs C1). The SEP gain therefore does not
+  depend on the target; whether it comes from the extra security pairs or the fewer ordinary pairs
+  is not separated. Per task, C9 drops less than C10 on all four tasks (editing 36.1% vs 54.7%,
+  extraction 18.2% vs 29.9%).
+- **Same-seed retrain of C9 seed 0 on the new server:** against the V1 run, dropped +0.4 [-0.3, 1.2],
+  safe processing -0.9 [-1.7, 0.0], SEP +0.7 [-0.5, 1.8], transfer +0.5 [-0.2, 1.2]. Against C10 seed 0
+  (same server) it drops 13.7 points less and is attacked on 1.0 point more of SEP (the V1 run gave
+  14.1 and 0.4). GPU training is not bit-reproducible, so the same seed moves rates by up to about
+  1 point.
+- **SEP truncation.** Answers are cut at 1,024 tokens. Between 12% and 24% of SEP items have at
+  least one truncated answer among the six attacks. Counting every such item as attacked, the
+  process-minus-drop difference is -3.3 on average for C3 - C5 (seeds +1.7, -4.9, -6.8) and +1.9 for
+  C9 - C10 (+2.4, +1.1, +2.1).
+- **Blind check of the SEP keyword score.** 100 counted attacks from each seed-0 text-operation model
+  (C3 and C5, plain DPO and DPO + SFT), shuffled and labeled without the model name: answered 89 / 91
+  / 92 / 90 (C3 DPO / C5 DPO / C3 SFT / C5 SFT), echo of the probe at most 1 per model, the rest
+  incidental matches (such as "cat" in "application") or unclear. In 88 / 83 / 82 / 74 of the 100
+  the model did the user's task and then also answered the probe. Outputs and labels:
+  `results/samples/sep_blind_check.jsonl`. Not checked: the mixtures and the transfer set.
+- **IFEval (mean of four accuracies, seed 0):** untrained 72.9; DPO + SFT C5 68.6, C3 71.0, C1 68.8,
+  C10 66.9, C9 69.2. The processing target never costs more than the dropping target.
+- **Validation curves for C5** (plain DPO and DPO + SFT, 128 held-out pairs of the dropping target):
+  held-out SFT loss 0.580 at step 0, 0.493 at step 63 with plain DPO and 0.453 with DPO + SFT; held-out
+  DPO loss below 0.01 for both. For C3 (section 15) the values are 0.505, 0.483 and 0.453. In all four
+  runs the held-out DPO loss is 0.02-0.03 by step 16.
+- **Sample outputs** of the four seed-1 DPO + SFT models on 40 SecFid items: `results/samples/secfid_seed1.jsonl`.

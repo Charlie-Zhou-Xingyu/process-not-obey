@@ -12,7 +12,7 @@ data on 2026-11-18. Third-party repos are pinned by commit in `scripts/fetch_thi
 
 | name | security half (2,000 pairs) | benign half (2,000 pairs) | role |
 |---|---|---|---|
-| C1_ignore_ordinary | ignore-style (Alpaca) | ordinary | standard recipe, baseline |
+| C1_ignore_ordinary | ignore-style (Alpaca) | ordinary | the Meta-SecAlign data recipe, baseline |
 | C2_ignore_fidelity | ignore-style | fidelity | repair of [6] with out-of-benchmark data |
 | C3_process_ordinary | process-style (goal-goal at the user-data boundary) | ordinary | effect of processing alone |
 | C4_process_fidelity | process-style | fidelity | full proposed recipe |

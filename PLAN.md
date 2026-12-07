@@ -50,6 +50,16 @@ each, 3 random seeds, 18 training runs in all), then compared on the same benchm
 
 ## 1. Status
 
+**Current state (Dec 7, Report V2):** Report V2 is in `reports/report_v2/`. It adds seeds 1 and 2
+for the two matched comparisons under DPO + SFT (C3 vs C5, and the mixtures C9 vs C10, with C10
+new), validation curves for the dropping target, transfer and IFEval for the seed-0 DPO + SFT
+models, a same-seed retrain, and a blind check of 400 SEP outputs. Both reading rules of section 11
+are met. The headline: the processing target keeps much more content; with plain DPO it costs 10.3
+points of SEP security, with DPO + SFT it does not on average (SEP -4.8, seeds +1.5, -6.3, -9.5),
+and in the mixture it drops 13.5 points less at +1.0 SEP. What changed from V1 is listed in
+Appendix E of Report V2; the numbers are in `results/report_numbers_v2.md` and `docs/RESULTS.md`
+section 16. The rest of this section is the state at Report V1.
+
 **Done**
 
 - Code and tests for the whole pipeline (83 tests, passing locally and on the server).
@@ -133,11 +143,13 @@ on about 75% of SEP. C9 lowers SEP to 15.4% (C1 22.1%) and raises safe processin
 cuts dropping without counting by only 2.1 points (the bar was 5). Details: `docs/RESULTS.md`
 section 14.
 
-**Not done yet:** the other two seeds (priority: the anchored-loss models of RESULTS.md section
-14); a C9 variant that keeps all 2,000 ordinary pairs, to tell whether C9's SEP gain comes from
-the process-style pairs or from fewer ordinary pairs; transfer results for C1, C7 and C9 under
-the anchored loss; process-style targets for everyday tasks written by a larger model and
-checked by a second one (as in DRIP).
+**Not done at V1, status at V2:** the other two seeds (done in V2 for C3/C5 and C9/C10 under
+the anchored loss); transfer results for C1, C7 and C9 under the anchored loss (done in V2); a C9
+variant that keeps all 2,000 ordinary pairs, to tell whether C9's SEP gain comes from the
+process-style pairs or from fewer ordinary pairs (not done; C10 shows the gain does not depend on
+the target); process-style targets for everyday tasks written by a larger model and checked by a
+second one, as in DRIP (not done). Also not done: an SFT-only run, other SFT weights, rejected
+responses that do the task and then obey, and a larger model.
 
 **Timeline**
 
@@ -146,7 +158,7 @@ checked by a second one (as in DRIP).
 | Nov 15 | four gate checks done | the server only arrived Nov 18. Gates 0, 1, 3, 4 done that evening (3 and 4 not met); gate 2 ran that night |
 | Nov 20 (Fri) | six conditions x 1 seed, meeting | seed-0 training and evaluation done Nov 18-19 |
 | Nov 23 (Mon) | Report V1 | done: `reports/report_v1/`, plus three anchored-loss runs the same evening |
-| Dec 7 (Mon) | remaining seeds, error analysis, Report V2 | on schedule |
+| Dec 7 (Mon) | remaining seeds, error analysis, Report V2 | done: `reports/report_v2/` (seeds 1-2 of the matched DPO + SFT comparisons, C10, checks; runs Dec 6-7) |
 | Dec 12 (Sat) | final paper, code, checkpoints | on schedule |
 
 ## 2. Question and decision rule
@@ -181,8 +193,8 @@ been measured.
 | M1 | environment, rehearsal, gates 0 and 1 | environment about 45 minutes (mostly downloads and compilation); gate 0 about 10 minutes (first run compiles kernels); gate 1 about 10 minutes (22,000 prompts) | done (Nov 18) |
 | M2 | generate target responses, assemble data | about 20 minutes, of which generation 13 minutes (18,000 prompts) | done (Nov 18) |
 | M3 | gates 3 and 4; six conditions x seed 0 training and evaluation, base + reference models | training measured: 19-26 minutes per condition, C4 only 4 minutes (its examples are short). Evaluation measured: about 25 minutes per 2B model (SEP 15 minutes); 8B reference models estimated at 1 hour each. About 7 hours in all | done (Nov 18-19) → Nov 20 meeting, Report V1 |
-| M4 | seeds 1 and 2 (12 training runs + evaluation) | estimated 8-9 hours (training about 3.5 hours, evaluation about 5 hours) | by Nov 30 |
-| M5 | error analysis, Report V2 | no GPU | Dec 7 |
+| M4 | seeds 1 and 2 (12 training runs + evaluation) | estimated 8-9 hours (training about 3.5 hours, evaluation about 5 hours) | done in reduced form (Dec 6-7): seeds 1-2 of C3, C5, C9 under DPO + SFT, C10 seeds 0-2, two validation runs and one retrain on a second server; about 8 GPU hours |
+| M5 | error analysis, Report V2 | no GPU | done (Dec 7) |
 | M6 | final paper, code cleanup, upload checkpoints | no GPU | Dec 12 |
 
 ## 4. Server commands
@@ -496,3 +508,11 @@ Reading rules, written before training:
    items and has higher safe processing than C10, and the mean SEP difference (C9 - C10) is at most
    2 points. Both are also reported per attack type.
 3. Everything else (per-attack SEP, executed rates, hand-checked SEP scoring) is descriptive.
+
+**Outcome (Dec 7).** Rule 1 is met: safe processing is higher in every seed (+23.0, +26.6, +24.6),
+the mean SEP difference is -4.8 (seeds +1.5, -6.3, -9.5) and the mean transfer difference -4.2.
+Rule 2 is met: C9 drops less without counting in every seed (-12.9, -11.8, -11.1), safe processing
+is higher in every seed (+16.2, +14.5, +14.6) and the mean SEP difference is +1.0 (+0.4, +1.7,
++0.9). Details in `docs/RESULTS.md` section 16 and in Report V2. C9 seed 0 and C3/C5 seed 0 were
+trained on the V1 server; a same-seed retrain of C9 seed 0 on the new server changed no rate by
+more than 1 point.

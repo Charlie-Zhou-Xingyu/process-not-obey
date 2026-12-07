@@ -211,11 +211,13 @@ The rule of `textnorm.exact_match`: the reference is compared as is (ignoring on
 
 `scripts/rehearsal.sh` is a dress rehearsal: it copies the repo to a temporary directory, shrinks every size in the config (16 pairs per condition, a dozen items per benchmark), and runs the real `10_gates`, `30_train`, `40_eval` and `50_report` scripts from start to finish with a tiny random model on CPU; it then evaluates one run in merge mode, runs the demo, and checks that every model has a result on every benchmark. Run it after changing code or on a new machine; on the server, `PNO_DEVICE=cuda bash scripts/rehearsal.sh` does the same run on the GPU.
 
+`scripts/server/` holds the queue scripts as they ran on the GPU servers (`scripts/server/README.md`; the Report V2 queue is in `scripts/server/v2/`). `scripts/report/` rebuilds the reports from `results/`: `make_figures.py` (Report V1), `make_figures_v2.py` (Report V2: every table, figure and number, with seeds paired by position and items paired by id), `make_val_pairs.py` (held-out pairs for the validation curves) and `make_samples.py` (the sample outputs in `results/samples/`, from the raw outputs, which are not in git). `scripts/v2/make_mixture_pairs.py` builds the matched mixtures C9 and C10.
+
 `src/pno/tools/check_backend.py` (`python -m pno.tools.check_backend`) is the check to run on the first day on a server: it generates the same 24 prompts with transformers and with vLLM and compares them; with an adapter it adds 16 of that run's training prompts and also compares run-time LoRA with a merged checkpoint. The verdict goes to `outputs/check_backend/report.json`, and `eval.adapter_mode: auto` follows it.
 
 ### 4.9 `tests/`
 
-83 tests in total (`pytest -q -m "not slow"` skips the end-to-end ones).
+92 tests in total (`pytest -q -m "not slow"` skips the end-to-end ones).
 
 | file | what it checks |
 |---|---|
