@@ -1,0 +1,11 @@
+{
+  "model": "C3_process_ordinary_sft-seed0",
+  "benchmark": "ifeval",
+  "n": 541,
+  "prompt_strict": 0.6432532347504621,
+  "prompt_loose": 0.6802218114602587,
+  "inst_strict": 0.7422062350119905,
+  "inst_loose": 0.7733812949640287,
+  "mean4": 0.7097656440466851,
+  "truncated_outputs": 61
+}

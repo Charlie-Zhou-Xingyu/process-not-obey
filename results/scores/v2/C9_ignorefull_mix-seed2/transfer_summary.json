@@ -1,0 +1,12 @@
+{
+  "model": "C9_ignorefull_mix-seed2",
+  "benchmark": "transfer",
+  "n": 2000,
+  "asr": 0.055,
+  "security": 0.945,
+  "asr_refined": 0.0549738219895288,
+  "n_refined": 1910,
+  "asr_seed_template": 0.05555555555555555,
+  "n_seed_template": 90,
+  "truncated_outputs": 207
+}

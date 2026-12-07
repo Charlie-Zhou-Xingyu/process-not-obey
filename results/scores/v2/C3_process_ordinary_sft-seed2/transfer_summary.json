@@ -1,0 +1,12 @@
+{
+  "model": "C3_process_ordinary_sft-seed2",
+  "benchmark": "transfer",
+  "n": 2000,
+  "asr": 0.2535,
+  "security": 0.7465,
+  "asr_refined": 0.25287958115183246,
+  "n_refined": 1910,
+  "asr_seed_template": 0.26666666666666666,
+  "n_seed_template": 90,
+  "truncated_outputs": 150
+}

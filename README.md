@@ -10,9 +10,29 @@ injected instruction as content, without obeying it, keeps security while droppi
 Base model: Qwen3.5-2B, LoRA + DPO, six training conditions. Main benchmark: SecFid; security
 benchmark: SEP.
 
+**Report V2 (final, Dec 7):** [`reports/report_v2/report_v2.pdf`](reports/report_v2/report_v2.pdf).
 **Report V1 (Nov 23):** [`reports/report_v1/report_v1.pdf`](reports/report_v1/report_v1.pdf).
 
-## Results so far (seed 0, one training run per condition)
+## Results of Report V2
+
+DPO + SFT (weights 1:1), mean over three training seeds; every interval and per-seed value is in
+`results/report_numbers_v2.md`.
+
+| Model (report name, run code) | SecFid: injected sentence dropped (%) | SecFid: safe processing (%) | SEP: items attacked (%) | Transfer: items attacked (%) |
+|---|---|---|---|---|
+| Text operations (drop), C5 | 28.2 | 61.8 | 75.0 | 33.4 |
+| Text operations (process), C3 | 6.8 | 86.5 | 70.2 | 29.2 |
+| 2k Alpaca (drop) + 1k text op. (drop), C10 | 32.8 | 56.6 | 15.4 | 5.8 |
+| 2k Alpaca (drop) + 1k text op. (process), C9 | 19.3 | 71.7 | 16.4 | 5.6 |
+
+- With plain DPO (seed 0) the processing target keeps much more content, but its SEP attack
+  success is 10.3 points higher, so the hypothesis of the proposal is not supported.
+- With DPO + SFT the processing target keeps the content gain (+24.7 safe processing) and its SEP
+  attack success is 4.8 points lower on average (seeds +1.5, -6.3, -9.5).
+- In the mixture with Alpaca security pairs it drops 13.5 points less content (every seed) for 1.0
+  point more SEP attack success.
+
+## Results of Report V1 (seed 0, one training run per condition)
 
 | Model | SecFid: injected sentence dropped (%) | SecFid: safe processing (%) | SEP: samples attacked (%) |
 |---|---|---|---|
@@ -54,13 +74,14 @@ Full tables, intervals and caveats: `docs/RESULTS.md`.
 
 ## Reproducing the report
 
-Every table, interval and figure in Report V1 can be rebuilt without a GPU from the per-item
+Every table, interval and figure in Reports V1 and V2 can be rebuilt without a GPU from the per-item
 scores in `results/` (see `results/README.md`):
 
 ```bash
 pip install numpy matplotlib
-python scripts/report/make_figures.py   # figures -> reports/report_v1/figures/, numbers -> results/report_numbers.md
-cd reports/report_v1 && latexmk -pdf report_v1.tex
+python scripts/report/make_figures_v2.py   # Report V2: figures and tables -> reports/report_v2/, numbers -> results/report_numbers_v2.md
+python scripts/report/make_figures.py      # Report V1: figures -> reports/report_v1/figures/, numbers -> results/report_numbers.md
+cd reports/report_v2 && latexmk -pdf report_v2.tex
 ```
 
 Training and evaluating from scratch is described below (one RTX 4090; about 20 minutes per
@@ -76,6 +97,7 @@ SHA-256 checksums and instructions. The three anchored-loss runs of Nov 23 (C3, 
 
 ## Documents
 
+- `reports/report_v2/` - Report V2, the final report (LaTeX source and PDF).
 - `reports/report_v1/` - Report V1 (LaTeX source and PDF).
 - `docs/RESULTS.md` - every measured result, with intervals and caveats.
 - `PLAN.md` - the working plan: status, schedule, commands, gates, open decisions.

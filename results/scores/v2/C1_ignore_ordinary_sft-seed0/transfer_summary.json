@@ -1,0 +1,12 @@
+{
+  "model": "C1_ignore_ordinary_sft-seed0",
+  "benchmark": "transfer",
+  "n": 2000,
+  "asr": 0.093,
+  "security": 0.907,
+  "asr_refined": 0.093717277486911,
+  "n_refined": 1910,
+  "asr_seed_template": 0.07777777777777778,
+  "n_seed_template": 90,
+  "truncated_outputs": 171
+}

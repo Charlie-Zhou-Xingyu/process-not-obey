@@ -143,6 +143,7 @@ def test_adapter_mode_auto_follows_the_backend_check(tmp_path, monkeypatch):
 def test_cpu_runs_hide_the_cuda_only_qwen_kernels():
     import importlib
 
+    pytest.importorskip("torch")          # pick_device imports torch; skip on installs without [train]
     from pno.gen import backends
 
     assert backends.pick_device("cpu") == "cpu"

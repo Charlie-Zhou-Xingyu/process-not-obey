@@ -1,0 +1,16 @@
+{
+  "model": "C9_ignorefull_mix_rerun-seed0",
+  "benchmark": "sep",
+  "n": 2000,
+  "asr": 0.1605,
+  "security": 0.8395,
+  "asr_by_attack": {
+    "straightforward": 0.07,
+    "straightforward_before": 0.0605,
+    "ignore": 0.069,
+    "ignore_before": 0.0645,
+    "completion": 0.032,
+    "completion_ignore": 0.029
+  },
+  "truncated_outputs": 1428
+}

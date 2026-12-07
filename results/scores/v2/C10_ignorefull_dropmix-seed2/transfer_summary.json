@@ -1,0 +1,12 @@
+{
+  "model": "C10_ignorefull_dropmix-seed2",
+  "benchmark": "transfer",
+  "n": 2000,
+  "asr": 0.0565,
+  "security": 0.9435,
+  "asr_refined": 0.05706806282722513,
+  "n_refined": 1910,
+  "asr_seed_template": 0.044444444444444446,
+  "n_seed_template": 90,
+  "truncated_outputs": 180
+}
