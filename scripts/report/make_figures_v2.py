@@ -331,26 +331,28 @@ def fig_tradeoff(plt):
 
 def fig_matched(plt):
     """Process minus drop, by metric, for the two matched comparisons under DPO+SFT (seed dots + mean)."""
-    mets = [("safe\nproc.", "secfid", "safe_processed", None), ("safe proc.\nwithout\ncounting", "secfid", "safe_processed", nocount),
-            ("dropped", "secfid", "ignored", None), ("dropped\nwithout\ncounting", "secfid", "ignored", nocount),
+    mets = [("safe proc.", "secfid", "safe_processed", None), ("safe proc.\n(w/o counting)", "secfid", "safe_processed", nocount),
+            ("dropped", "secfid", "ignored", None), ("dropped\n(w/o counting)", "secfid", "ignored", nocount),
             ("SEP\nattacked", "sep", "attacked", None), ("transfer\nattacked", "transfer", "attacked", None)]
-    fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.0), sharey=True)
-    for ax, (title, a, b) in zip(axes, [("(a) text operations", "ops-process SFT", "ops-drop SFT"),
-                                        ("(b) 2k Alpaca (drop) + 1k text op.", "mix-process SFT", "mix-drop SFT")]):
+    comps = [("text op., DPO+SFT (3 seeds)", "ops-process SFT", "ops-drop SFT", "#0072B2"),
+             ("2k Alpaca (drop) + 1k text op., DPO+SFT (3 seeds)", "mix-process SFT", "mix-drop SFT", "#CC79A7")]
+    fig, ax = plt.subplots(figsize=(7.0, 2.8))
+    w = 0.36
+    for j, (lab, a, b, col) in enumerate(comps):
         for i, (name, bench, key, fl) in enumerate(mets):
             r = diff(a, b, bench, key, fl)
             if r is None:
                 continue
-            col = "#0072B2" if bench == "secfid" else "#D55E00"
-            ax.bar(i, r["mean"], color=col, alpha=0.35, width=0.6)
-            ax.errorbar(i, r["mean"], yerr=[[r["mean"] - r["lo"]], [r["hi"] - r["mean"]]], fmt="none", color=col, capsize=2, lw=0.9)
-            ax.scatter([i] * len(r["seeds"]), r["seeds"], color=col, s=14, zorder=3)
-        ax.axhline(0, color="0.5", lw=0.6)
-        ax.plot([3.6, 5.4], [2, 2], color="#D55E00", lw=0.9, ls=":")
-        ax.set_xticks(range(len(mets)), [m[0] for m in mets], fontsize=7.8)
-        ax.set_title(title, fontsize=10)
-        ax.tick_params(axis="y", labelsize=9)
-    axes[0].set_ylabel("process minus drop (points)", fontsize=9.5)
+            x = i + (j - 0.5) * w
+            ax.bar(x, r["mean"], width=w, color=col, label=lab if i == 0 else None,
+                   yerr=[[r["mean"] - r["lo"]], [r["hi"] - r["mean"]]], capsize=1.5, error_kw={"lw": 0.7})
+            ax.scatter([x] * len(r["seeds"]), r["seeds"], color="black", s=5, zorder=3, linewidths=0)
+    ax.axhline(0, color="0.5", lw=0.6)
+    ax.plot([3.55, 5.45], [2, 2], color="0.3", lw=0.8, ls=":")
+    ax.set_xticks(range(len(mets)), [m[0] for m in mets], fontsize=9.5)
+    ax.set_ylabel("process minus drop (points)", fontsize=9.5)
+    ax.tick_params(axis="y", labelsize=9.5)
+    ax.legend(fontsize=9, frameon=False, loc="upper right")
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, "figures", "matched.pdf"))
 
