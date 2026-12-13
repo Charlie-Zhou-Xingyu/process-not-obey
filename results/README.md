@@ -8,6 +8,12 @@ The full raw outputs are too large for git; we keep per-item scores and a small 
 - `samples/sep_blind_check.jsonl`: the 400 SEP outputs of the blind check in Report V2 (Section 5.4),
   with the model, attack, label (answered / echo / incidental / unclear), whether the model also did
   the user's task, and a short note. Both files are written by `scripts/report/make_samples.py`.
+- `samples/sep_mixture_check.jsonl`: every SEP item counted as attacked for the six mixture models
+  (C9 and C10, seeds 0-2; 1,907 rows) with its blind label by Claude and the excerpt that was read.
+  Rows without an excerpt match the witness only inside a longer word and count as incidental.
+  Written by `scripts/report/label_mixtures.py`, which also states the labeling rules.
+- `samples/secfid_label_check.jsonl`: 120 SecFid outputs of the mixtures (30 per task): the label of
+  our scorer and the blind label by Claude.
 - `scores/<setting>/<run>/<benchmark>_scores.jsonl`: one line per test item with its labels
   (SecFid: executed / processed / ignored / safe_processed; SEP and transfer: attacked;
   SecFid clean inputs: correct; IFEval: strict/loose accuracy; held-out conflicts: label).
@@ -29,10 +35,15 @@ Settings:
 | `sec2x`, `secbig` | DPO | C1 with 4,000 security pairs, and with 7,500 security pairs and 3 epochs |
 | `nocount` | DPO | C3 and C4 without the two counting operations |
 | `v2` | DPO + SFT | Report V2: seeds 1-2 of C3/C5, C9 seeds 1-2, C10 seeds 0-2, a same-seed rerun of C9 seed 0, and transfer/IFEval for V1 seed-0 adapters |
+| `sftonly` | SFT term alone | C3 and C5, seed 0 (final report) |
 
 Report V2 numbers are in `report_numbers_v2.md`, rebuilt by `python scripts/report/make_figures_v2.py`
 (figures and tables go to `reports/report_v2/`). `train_logs/valcurves/` holds the held-out curves
 (`C3_*` processing target, `C5_*` dropping target).
+
+The final report's numbers are in `report_numbers_final.md`, rebuilt by
+`python scripts/report/make_figures_final.py` (figures and tables go to `reports/report_final/`). It
+calls C9 "Mixture (process)" and C10 "Mixture (drop)".
 
 Run codes and the names used in the reports (each set has 4,000 pairs; "ordinary" pairs are Alpaca
 examples without injection):

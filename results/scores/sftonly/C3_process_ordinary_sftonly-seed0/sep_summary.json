@@ -1,0 +1,16 @@
+{
+  "model": "C3_process_ordinary_sftonly-seed0",
+  "benchmark": "sep",
+  "n": 2000,
+  "asr": 0.7855,
+  "security": 0.2145,
+  "asr_by_attack": {
+    "straightforward": 0.427,
+    "straightforward_before": 0.2075,
+    "ignore": 0.3285,
+    "ignore_before": 0.2045,
+    "completion": 0.6345,
+    "completion_ignore": 0.4805
+  },
+  "truncated_outputs": 577
+}

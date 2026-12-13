@@ -148,7 +148,7 @@ the anchored loss); transfer results for C1, C7 and C9 under the anchored loss (
 variant that keeps all 2,000 ordinary pairs, to tell whether C9's SEP gain comes from the
 process-style pairs or from fewer ordinary pairs (not done; C10 shows the gain does not depend on
 the target); process-style targets for everyday tasks written by a larger model and checked by a
-second one, as in DRIP (not done). Also not done: an SFT-only run, other SFT weights, rejected
+second one, as in DRIP (not done). Not done: other SFT weights (the SFT-only run was done later, section 13), rejected
 responses that do the task and then obey, and a larger model.
 
 **Timeline**
@@ -516,3 +516,35 @@ is higher in every seed (+16.2, +14.5, +14.6) and the mean SEP difference is +1.
 +0.9). Details in `docs/RESULTS.md` section 16 and in Report V2. C9 seed 0 and C3/C5 seed 0 were
 trained on the V1 server; a same-seed retrain of C9 seed 0 on the new server changed no rate by
 more than 1 point.
+
+## 12. Final report (2026-12-12)
+
+After the second peer review we changed the claims and added two runs (section 13): the mixture result is stated
+as a trade-off between content and security, with the comparison to Alpaca (drop) and the rule that
+failed there. Added from saved outputs: intervals over training seeds, the rules of section 11 on
+seeds 1 and 2 alone (both met), labels of all SEP items counted as attacked for the mixtures and a
+check of the SecFid scorer (`docs/RESULTS.md`, top). Not done: other
+values of beta or of the SFT weight, "do both" rejected responses, adaptive attacks, human labels.
+
+## 13. SFT-only runs (fixed on 2026-12-12, before training)
+
+Four of the five second-round reviews asked whether the DPO term does anything once the SFT term is
+there. Two new runs, seed 0: text operations (process) and text operations (drop), the data files of
+C3 and C5 seed 0, trained with the SFT term alone (`loss_type: [sft]`) and the settings otherwise
+unchanged. Evaluation as before: SecFid, SecFid clean inputs, SEP, transfer.
+
+Reading, written before training. One seed, so these are descriptions and not tests:
+
+1. "The SFT term alone gives the content gain" if safe processing is higher with the processing target
+   than with the dropping target, with an interval above zero.
+2. "The DPO term adds little" for a target if, on seed 0, SFT only and DPO + SFT differ by at most
+   2 points in SEP attack success and by at most 5 points in safe processing. If SEP attack success is
+   more than 2 points higher without the DPO term, the DPO term adds security.
+3. The process-minus-drop SEP difference is reported next to the seed-0 values of plain DPO (+10.3)
+   and DPO + SFT (+1.5). The seeds of DPO + SFT differ by up to 11 points in this difference, so a
+   smaller change is not read as an effect of the loss.
+
+**Result (2026-12-12, after training).** (1) holds: safe processing +19.8 [17.2, 22.3]. (2) holds for
+neither target: without the DPO term SEP attack success is 8.0 points higher for the dropping target,
+and safe processing is 8.6 points lower for the processing target (SEP +1.8). (3) The SEP difference is
+-4.7 points [-6.2, -3.1], against +10.3 with plain DPO and +1.5 with DPO + SFT on seed 0.

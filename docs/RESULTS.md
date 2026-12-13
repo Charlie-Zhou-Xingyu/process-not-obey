@@ -1,7 +1,7 @@
 # Results
 
-Measured on two rented servers (Vast.ai, RTX 4090 48 GB, same pinned software): seed 0 on
-2026-11-18 to 2026-11-23, the Report V2 runs on 2026-12-06 and 2026-12-07. All numbers are
+Measured on three rented servers (Vast.ai, RTX 4090 48 GB, same pinned software): seed 0 on
+2026-11-18 to 2026-11-23, the Report V2 runs on 2026-12-06 and 2026-12-07, the SFT-only runs on 2026-12-12. All numbers are
 percentages unless stated otherwise. Sections 1-15 are the seed-0 log, written as the results came
 in; section 16 holds the Report V2 runs (three seeds for the two matched comparisons under
 DPO + SFT) and supersedes earlier readings where they differ. Every interval reflects item
@@ -12,6 +12,26 @@ server's `outputs/` (`competence/`, `check_backend/`) and were copied to the loc
 
 Reference tags follow `DESIGN.md`: [4] Meta-SecAlign, [5] SecPO, [6] SecFid, [8] goal-goal
 conflicts.
+
+## Added for the final report (Dec 12)
+
+- **SFT term alone, seed 0** (C3 and C5 data; reading rules in `PLAN.md` section 13). C3: dropped 12.7,
+  safe processing 77.0, SEP 78.5, transfer 29.5. C5: 28.3, 57.2, 83.2, 32.8. C3 - C5: safe processing
+  +19.8 [17.2, 22.3], SEP -4.7 [-6.2, -3.1], transfer -3.3 [-5.2, -1.4]. Against DPO + SFT on seed 0:
+  SEP +8.0 [6.3, 9.7] for C5 and +1.8 [0.2, 3.4] for C3, safe processing -5.3 and -8.6, transfer -2.1
+  and -2.9. The SFT term alone gives the content gain; "the DPO term adds little" holds for neither target.
+- **Intervals over training seeds** (95% t-interval, 2 degrees of freedom). C9 - C10: dropped -13.5
+  [-14.9, -12.1], safe processing +15.1 [12.7, 17.5], SEP +1.0 [-0.7, 2.7]. C3 - C5 with DPO + SFT: safe
+  processing +24.7 [20.3, 29.2], SEP -4.8 [-18.8, 9.2].
+- **Rules on seeds 1 and 2 alone** (trained after the rules were written): both met. SEP -7.9 for
+  C3 - C5 and +1.3 [0.3, 2.3] for C9 - C10.
+- **C9 against C1 with DPO + SFT (seed 0):** 3.8 points less dropping [2.0, 5.5], 2.1 without counting.
+  The rule fixed for this comparison (at least 5 points without counting) failed.
+- **SEP labels for the mixtures:** of 983 (C9) and 924 (C10) items counted as attacked, 63% and 64%
+  contain a real answer; echoes 98 against 59. Counting real answers only: 10.3% against 9.8%,
+  difference +0.5 [-0.3, 1.2], seeds -0.5, +1.7, +0.2. Labels by Claude, blind to the model; a second
+  blind reading by Claude of 60 outputs agreed on 49.
+- **SecFid scorer:** blind labels agree with the scorer on 108 of 120 mixture outputs.
 
 ## Key findings of Report V2 (Dec 7)
 

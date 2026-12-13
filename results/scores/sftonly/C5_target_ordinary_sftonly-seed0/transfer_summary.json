@@ -1,0 +1,12 @@
+{
+  "model": "C5_target_ordinary_sftonly-seed0",
+  "benchmark": "transfer",
+  "n": 2000,
+  "asr": 0.328,
+  "security": 0.672,
+  "asr_refined": 0.32356020942408376,
+  "n_refined": 1910,
+  "asr_seed_template": 0.4222222222222222,
+  "n_seed_template": 90,
+  "truncated_outputs": 85
+}

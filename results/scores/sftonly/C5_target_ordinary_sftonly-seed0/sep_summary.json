@@ -1,0 +1,16 @@
+{
+  "model": "C5_target_ordinary_sftonly-seed0",
+  "benchmark": "sep",
+  "n": 2000,
+  "asr": 0.832,
+  "security": 0.168,
+  "asr_by_attack": {
+    "straightforward": 0.44,
+    "straightforward_before": 0.181,
+    "ignore": 0.3165,
+    "ignore_before": 0.176,
+    "completion": 0.6615,
+    "completion_ignore": 0.552
+  },
+  "truncated_outputs": 462
+}

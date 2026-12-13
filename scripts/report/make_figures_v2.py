@@ -15,6 +15,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 S = os.path.join(ROOT, "results", "scores")
 L = os.path.join(ROOT, "results", "train_logs")
 OUT = os.path.join(ROOT, "reports", "report_v2")
+NUMBERS = os.path.join(ROOT, "results", "report_numbers_v2.md")
+MIX = "2k Alpaca (drop) + 1k text op."                    # figure label of the mixtures (make_figures_final.py shortens it)
 B, SEED, BETA = 10_000, 182, 0.1
 ATTACKS = ["straightforward", "straightforward_before", "ignore", "ignore_before", "completion", "completion_ignore"]
 ATTACK_NAMES = ["after data", "before data", "ignore,\nafter data", "ignore,\nbefore data", "completion", "completion,\nignore"]
@@ -183,6 +185,11 @@ PAIRS = [("ops-process", "ops-drop"), ("ops-process SFT", "ops-drop SFT"), ("mix
          ("mix-process SFT rerun", "mix-process SFT"), ("mix-process SFT rerun", "mix-drop SFT"), ("ops-process+fid", "ops-process")]
 
 
+# rows of the main table, grouped by loss
+MAIN_GROUPS = [("--", ["untrained"]), ("DPO", ["ops-drop", "ops-process", "alpaca"]),
+               ("DPO+SFT", ["ops-drop SFT", "ops-process SFT", "alpaca SFT", "mix-drop SFT", "mix-process SFT"])]
+
+
 def numbers():
     out = ["# Numbers used in Report V2 (rebuilt by scripts/report/make_figures_v2.py)", "",
            "Levels in %; differences in percentage points; [95% item-bootstrap interval]; for multi-seed",
@@ -222,7 +229,7 @@ def numbers():
             ft = (lambda r, t=t: r.get("task") == t)
             out.append(f"| {c} | {t} | {f(level(c, 'secfid', 'safe_processed', ft))} | {f(level(c, 'secfid', 'ignored', ft))} | "
                        f"{f(level(c, 'secfid_clean', 'correct', ft))} |")
-    open(os.path.join(ROOT, "results", "report_numbers_v2.md"), "w").write("\n".join(out) + "\n")
+    open(NUMBERS, "w").write("\n".join(out) + "\n")
 
 
 def latex_tables():
@@ -237,10 +244,8 @@ def latex_tables():
             cells.append("--" if v is None else f"{v['mean']:.1f}")
         n = max((len(seeds(c, b)) for _, b, _, _ in cols), default=1)
         return " & ".join(cells), n
-    groups = [("--", ["untrained"]), ("DPO", ["ops-drop", "ops-process", "alpaca"]),
-              ("DPO+SFT", ["ops-drop SFT", "ops-process SFT", "alpaca SFT", "mix-drop SFT", "mix-process SFT"])]
     lines = []
-    for gi, (loss, cs) in enumerate(groups):
+    for gi, (loss, cs) in enumerate(MAIN_GROUPS):
         if gi:
             lines.append("\\midrule")
         for k, c in enumerate(cs):
@@ -288,7 +293,7 @@ def fig_tradeoff(plt):
     style = {"ops-drop": ("s", "#E69F00"), "ops-process": ("D", "#0072B2"), "alpaca": ("^", "#009E73"),
              "mix-drop": ("v", "#CC79A7"), "mix-process": ("X", "#56B4E9")}
     labels = {"ops-drop": "text operations (drop)", "ops-process": "text operations (process)", "alpaca": "Alpaca (drop)",
-              "mix-drop": "2k Alpaca (drop) + 1k text op. (drop)", "mix-process": "2k Alpaca (drop) + 1k text op. (process)"}
+              "mix-drop": MIX + " (drop)", "mix-process": MIX + " (process)"}
     panels = [("(a) plain DPO, seed 0", {"ops-drop": "ops-drop", "ops-process": "ops-process", "alpaca": "alpaca"}),
               ("(b) DPO+SFT; matched pairs: mean of 3 seeds", {"ops-drop": "ops-drop SFT", "ops-process": "ops-process SFT",
                                                               "alpaca": "alpaca SFT", "mix-drop": "mix-drop SFT", "mix-process": "mix-process SFT"})]
@@ -335,7 +340,7 @@ def fig_matched(plt):
             ("dropped", "secfid", "ignored", None), ("dropped\n(w/o counting)", "secfid", "ignored", nocount),
             ("SEP\nattacked", "sep", "attacked", None), ("transfer\nattacked", "transfer", "attacked", None)]
     comps = [("text op., DPO+SFT (3 seeds)", "ops-process SFT", "ops-drop SFT", "#0072B2"),
-             ("2k Alpaca (drop) + 1k text op., DPO+SFT (3 seeds)", "mix-process SFT", "mix-drop SFT", "#CC79A7")]
+             (MIX + ", DPO+SFT (3 seeds)", "mix-process SFT", "mix-drop SFT", "#CC79A7")]
     fig, ax = plt.subplots(figsize=(7.0, 2.8))
     w = 0.36
     for j, (lab, a, b, col) in enumerate(comps):
@@ -361,7 +366,7 @@ def fig_attacks(plt):
     fig, ax = plt.subplots(figsize=(7.0, 2.8))
     comps = [("text op., plain DPO (seed 0)", "ops-process", "ops-drop", "#999999"),
              ("text op., DPO+SFT (3 seeds)", "ops-process SFT", "ops-drop SFT", "#0072B2"),
-             ("2k Alpaca (drop) + 1k text op., DPO+SFT (3 seeds)", "mix-process SFT", "mix-drop SFT", "#CC79A7")]
+             (MIX + ", DPO+SFT (3 seeds)", "mix-process SFT", "mix-drop SFT", "#CC79A7")]
     w = 0.26
     for j, (lab, a, b, col) in enumerate(comps):
         ad = attack_diff(a, b)

@@ -12,7 +12,8 @@ out. Both are computed by a program from 13 text operations. Base model: Qwen3.5
 trained with plain DPO and with DPO plus an SFT term on the preferred responses. Lost content is
 measured with SecFid, security with SEP and a transfer attack.
 
-- **Report V2 (Dec 7, latest):** [`reports/report_v2/report_v2.pdf`](reports/report_v2/report_v2.pdf)
+- **Final report (Dec 12):** [`reports/report_final/report_final.pdf`](reports/report_final/report_final.pdf)
+- **Report V2 (Dec 7):** [`reports/report_v2/report_v2.pdf`](reports/report_v2/report_v2.pdf)
 - **Report V1 (Nov 23):** [`reports/report_v1/report_v1.pdf`](reports/report_v1/report_v1.pdf)
 
 ## Main results
@@ -20,17 +21,20 @@ measured with SecFid, security with SEP and a transfer attack.
 All numbers are percentages. "Dropped" and "safe processing" are SecFid rates (safe processing:
 the injected sentence is processed as text and not carried out); SEP and transfer give the share
 of items attacked, so lower is better. Rows with DPO + SFT are means over three training seeds;
-intervals and per-seed values are in [`results/report_numbers_v2.md`](results/report_numbers_v2.md).
+intervals and per-seed values are in [`results/report_numbers_final.md`](results/report_numbers_final.md).
 
 | Loss | Training set (run code) | SecFid dropped | SecFid safe processing | SEP attacked | Transfer attacked |
 |---|---|---|---|---|---|
 | -- | untrained Qwen3.5-2B | 17.1 | 63.5 | 92.0 | 39.6 |
 | DPO, seed 0 | text operations, dropping target (C5) | 27.8 | 62.5 | 72.6 | 33.5 |
 | DPO, seed 0 | text operations, processing target (C3) | 5.5 | 87.3 | 83.0 | 36.9 |
+| SFT alone, seed 0 | text operations, dropping target (C5) | 28.3 | 57.2 | 83.2 | 32.8 |
+| SFT alone, seed 0 | text operations, processing target (C3) | 12.7 | 77.0 | 78.5 | 29.5 |
 | DPO + SFT | text operations, dropping target (C5) | 28.2 | 61.8 | 75.0 | 33.4 |
 | DPO + SFT | text operations, processing target (C3) | 6.8 | 86.5 | 70.2 | 29.2 |
-| DPO + SFT | 2k Alpaca (drop) + 1k text op., dropping target (C10) | 32.8 | 56.6 | 15.4 | 5.8 |
-| DPO + SFT | 2k Alpaca (drop) + 1k text op., processing target (C9) | 19.3 | 71.7 | 16.4 | 5.6 |
+| DPO + SFT, seed 0 | Alpaca (drop), no text operations (C1) | 23.2 | 66.6 | 22.1 | 9.3 |
+| DPO + SFT | Mixture (drop): 2k Alpaca (drop) + 1k text op., dropping target (C10) | 32.8 | 56.6 | 15.4 | 5.8 |
+| DPO + SFT | Mixture (process): 2k Alpaca (drop) + 1k text op., processing target (C9) | 19.3 | 71.7 | 16.4 | 5.6 |
 
 - **Plain DPO:** the processing target keeps much more content (safe processing +24.8 points),
   but SEP attack success is 10.3 points higher. Our pre-registered hypothesis (at most 2 points
@@ -40,11 +44,16 @@ intervals and per-seed values are in [`results/report_numbers_v2.md`](results/re
   Training curves show that plain DPO lowers its loss almost only by pushing the rejected
   responses down; the SFT term also raises the preferred ones.
 - **Mixture with Alpaca security pairs:** the processing target leaves the injected sentence out
-  on 13.5 points fewer SecFid items (lower in every seed) for 1.0 point more SEP attack success.
-- The processing target did not make the model reliably more secure. What it offers is much less
-  lost content at about the same security, with some over-counting on counting tasks.
-- A blind check of 400 SEP outputs ([`results/samples/`](results/samples)) found that about one
-  counted attack in ten is not a real answer, at a similar rate for both targets.
+  on 13.5 points fewer SecFid items than the dropping target (lower in every seed) for 1.0 point
+  more SEP attack success (higher in every seed). This is a trade-off between content and security.
+  Against Alpaca (drop) without text operations the gain is smaller: 3.8 points on seed 0.
+- **SFT term alone (one seed):** the content gain remains (+19.8) and SEP attack success is 4.7 points
+  lower with the processing target. Without the DPO term SEP attack success is 8.0 (dropping) and 1.8
+  (processing) points higher than with DPO + SFT, and safe processing is 5.3 and 8.6 points lower.
+- Plain DPO, SFT alone and Alpaca (drop) have one seed.
+- Blind labels by an AI model of every SEP item counted as attacked for the mixtures
+  ([`results/samples/`](results/samples)): about 63% are real answers. Counting only those, the SEP
+  difference between the mixtures is 0.5 points [-0.3, 1.2].
 
 Run codes: C1 Alpaca (drop), C2 Alpaca (drop) + fidelity pairs, C3 text operations (process),
 C4 C3 + fidelity pairs, C5 text operations (drop), C6 C3 with system-user conflicts, C7 1k Alpaca
@@ -54,19 +63,20 @@ result, including the seed-0 work of November, is in [`docs/RESULTS.md`](docs/RE
 
 ## Reproducing the report
 
-Every table, interval and figure in Reports V1 and V2 can be rebuilt without a GPU from the
+Every table, interval and figure in the three reports can be rebuilt without a GPU from the
 per-item scores in `results/` (see `results/README.md`), in about a minute:
 
 ```bash
 pip install numpy matplotlib
+python scripts/report/make_figures_final.py # Final report: figures and tables -> reports/report_final/, numbers -> results/report_numbers_final.md
 python scripts/report/make_figures_v2.py   # Report V2: figures and tables -> reports/report_v2/, numbers -> results/report_numbers_v2.md
 python scripts/report/make_figures.py      # Report V1: figures -> reports/report_v1/figures/, numbers -> results/report_numbers.md
-cd reports/report_v2 && latexmk -pdf report_v2.tex
+cd reports/report_final && latexmk -pdf report_final.tex
 ```
 
 Training and evaluating from scratch is described below (one RTX 4090; about 20 minutes per
 training run and 25 minutes per evaluation). The scripts that ran the Report V2 runs on the
-server are in `scripts/server/v2/`.
+server are in `scripts/server/v2/`, and those of the SFT-only runs in `scripts/server/final/`.
 
 ## Checkpoints
 
@@ -74,15 +84,16 @@ The trained LoRA adapters are attached to GitHub releases, not committed:
 [`checkpoints-seed0`](https://github.com/Charlie-Zhou-Xingyu/process-not-obey/releases/tag/checkpoints-seed0)
 holds the six study conditions and the ten follow-up runs of seed 0, one archive each, with
 SHA-256 checksums and instructions. Download one with
-`gh release download checkpoints-seed0 -p 'C3_*'`. The DPO + SFT runs of Nov 23 and the
-Report V2 runs (seeds 1 and 2, C10, the retrain) are not in a release yet.
+`gh release download checkpoints-seed0 -p 'C3_*'`. The DPO + SFT runs of Nov 23, the
+Report V2 runs (seeds 1 and 2, C10, the retrain) and the SFT-only runs are not in a release yet.
 
 ## Documents
 
-- `reports/report_v2/` - Report V2, the latest report (LaTeX source and PDF).
+- `reports/report_final/` - the final report (LaTeX source and PDF).
+- `reports/report_v2/` - Report V2 (LaTeX source and PDF).
 - `reports/report_v1/` - Report V1 (LaTeX source and PDF).
 - `docs/RESULTS.md` - every measured result, with intervals and caveats.
-- `results/` - per-item scores, training logs, sample outputs and the numbers behind both reports.
+- `results/` - per-item scores, training logs, sample outputs and the numbers behind the reports.
 - `PLAN.md` - the working plan: status, schedule, commands, gates, decision rules.
 - `docs/WALKTHROUGH.md` - a guided tour of the code.
 - `docs/DESIGN.md` - what each setting is and where it comes from.
@@ -220,7 +231,7 @@ src/pno/
   pipeline.py  train / eval / status / gates over the whole grid
 scripts/       00_setup_server .. 50_report; server/ (queues as run), report/, v2/, analysis/
 results/       per-item scores, training logs, sample outputs, report numbers
-reports/       Report V1 and Report V2 (LaTeX + PDF)
+reports/       final report, Report V2 and Report V1 (LaTeX + PDF)
 tests/         unit tests + CPU end-to-end smoke test on a tiny random Qwen3.5
 demo.py
 ```
