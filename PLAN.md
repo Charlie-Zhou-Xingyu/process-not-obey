@@ -3,7 +3,8 @@
 Detailed results have moved to [`docs/RESULTS.md`](docs/RESULTS.md). Section numbers below are
 unchanged; section 7 now only points there.
 
-Updated 2026-11-23. Matches Proposal v4. Report V1 is in [`reports/report_v1/`](reports/report_v1/). The code walkthrough is in `docs/WALKTHROUGH.md`, the
+Updated 2026-11-23. Matches Proposal v4. Report V1 is in [`reports/report_v1/`](reports/report_v1/). Scripts named below that are
+no longer in the repository (early queue and analysis scripts, the rehearsal) are in its history, commit `954361f`. The
 sources of each setting are in `docs/DESIGN.md`, and every number used by the code is in
 `configs/experiment.yaml`.
 
