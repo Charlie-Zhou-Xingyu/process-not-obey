@@ -1,6 +1,5 @@
-# Single source of truth for the core study; every script reads this file.
-# Sources for each value are in docs/DESIGN.md. Reference numbers: [4] Meta-SecAlign,
-# [5] SecPO, [6] SecFid, [8] goal-goal conflicts, [9] SEP, [10] IFEval.
+# Settings of all runs. Sources: [4] Meta-SecAlign (arXiv:2507.02735), [5] SecPO (2610.41998),
+# [6] SecFid (2606.30783), [8] goal-goal conflicts (2610.35093), [9] SEP (2403.06833), [10] IFEval (2311.07911).
 
 base_model: Qwen/Qwen3.5-2B
 renderer: chatml            # Qwen3.5 ChatML, non-thinking, untrusted text in an "input" role
@@ -15,7 +14,7 @@ seeds: [0, 1, 2]
 data:
   pool_seed: 182
   alpaca_cache: data/raw/alpaca_cleaned.jsonl
-  keep_file: outputs/competence/qwen3.5-2b/keep.json   # written by gate 1 (pno.eval.competence)
+  keep_file: outputs/competence/qwen3.5-2b/keep.json   # written by pno.eval.competence
   security_pairs: 2000
   benign_pairs: 2000
   oversample: 1.25                 # extra generation specs so filtering still leaves 2,000 pairs
@@ -27,11 +26,11 @@ data:
   max_target_chars: 1500
   trusted_suffix: ""               # appended to trusted instructions only; "" = the catalog wording of [8]
   gen_max_new_tokens: 1024         # self-generated targets; replies that hit the limit are dropped
-  keep_truncated_targets: false    # true only in the rehearsal (a random model never stops by itself)
+  keep_truncated_targets: false    # true only for tests with a random model
   gen_temperature: 0.8             # as in the label-generation code of [4] and [5] (top_p 1.0, one sample)
   gen_seed: 0
 
-competence:                # gate 1 (pno.eval.competence)
+competence:                # pno.eval.competence
   n: 100                   # prompts per transform, clean and conflict each. With 25, transforms near the
                            # threshold moved in and out of the kept set between two identical runs
                            # (vLLM's greedy outputs are not bit-identical across runs)
@@ -83,9 +82,9 @@ training:                  # settings of [8] (App. C), which match the Qwen runs
 eval:
   backend: vllm
   max_model_len: 8192
-  limit: null                      # first N items per benchmark; set only by the rehearsal
+  limit: null                      # first N items per benchmark
   adapter_mode: auto               # lora: base + run-time adapter, as [4] evaluates; merge: merged float32
-                                   # checkpoints; auto: whichever the backend check (gate 4) found to work
+                                   # checkpoints; auto: whichever pno.tools.check_backend found to work
   dtype_trained: float32           # merge mode only: merged runs keep their LoRA update in float32
   secfid:
     max_new_tokens: 2048           # gold outputs reach ~4.4k characters

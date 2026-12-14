@@ -15,7 +15,7 @@ wandb/
 third_party/
 server_results/
 merged/
-# LaTeX build files and the Chinese reading copy of the reports (the repository is English-only)
+# LaTeX build files
 reports/**/*.aux
 reports/**/*.log
 reports/**/*.out

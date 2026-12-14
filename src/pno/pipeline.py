@@ -78,7 +78,7 @@ def adapter_mode(cfg: dict) -> str:
     mode = os.environ.get("PNO_ADAPTER_MODE", cfg["eval"].get("adapter_mode", "auto"))
     if mode == "auto":
         # transformers applies adapters natively; for vLLM use what the backend check found to work
-        # (python -m pno.tools.check_backend --adapter <run>, run by scripts/10_gates.sh in gate 4)
+        # (python -m pno.tools.check_backend --adapter <run>)
         report = REPO_ROOT / "outputs/check_backend/report.json"
         found = json.loads(report.read_text()).get("recommended_adapter_mode") if report.exists() else None
         return "lora" if backend(cfg) == "hf" else (found or "lora")
@@ -123,7 +123,7 @@ def train(cfg: dict, seeds: list[int], conds: list[str], dry: bool) -> None:
         for cond in conds:
             p = paths(cond, seed)
             if not p["data"].exists() and not dry:
-                raise SystemExit(f"missing {p['data']}; build the data first (scripts/20_build_data.sh)")
+                raise SystemExit(f"missing {p['data']}; build the data first (python -m pno.data.build, see README.md)")
             if (p["run"] / "train_log.json").exists():
                 why = stale_run_reason(cfg, p["data"], p["run"])
                 if why:

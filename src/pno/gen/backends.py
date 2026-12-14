@@ -36,8 +36,8 @@ def use_reference_kernels() -> None:
     """Make transformers run Qwen3.5's Gated DeltaNet layers with its own PyTorch code.
 
     transformers binds the ``causal-conv1d`` and ``flash-linear-attention`` kernels when it
-    imports the Qwen3.5 model code, if those packages are importable (``00_setup_server.sh``
-    installs them for training speed), and then calls them on every device. The causal-conv1d
+    imports the Qwen3.5 model code, if those packages are importable (they
+    speed up training), and then calls them on every device. The causal-conv1d
     kernel is CUDA-only ("Expected x.is_cuda() to be true"). Hiding both packages before the
     model code is imported selects the reference implementation, which runs anywhere.
     """
@@ -80,7 +80,7 @@ def pick_device(preferred: str | None = None) -> str:
     """The device for a model run with transformers; also prepares the process for it."""
     import torch
 
-    device = preferred or os.environ.get("PNO_DEVICE")      # e.g. PNO_DEVICE=cpu for the rehearsal
+    device = preferred or os.environ.get("PNO_DEVICE")      # e.g. PNO_DEVICE=cpu
     if not device:
         if torch.cuda.is_available():
             device = "cuda"

@@ -1,14 +1,14 @@
-"""Matched mixtures for the V2 secure-regime comparison.
+"""Build the two mixtures from the training files of C1, C3 and C5.
 
 C9  = 2,000 Alpaca (drop) pairs + 1,000 text-operation pairs with the processing target + 1,000 ordinary pairs
 C10 = the same, but the 1,000 text-operation pairs use the dropping target: same prompts, same rejected
       responses, only the preferred response differs (as in the C3/C5 comparison).
 
-Seed 0 reuses the C9 file trained for Report V1 (its process pairs and ordinary pairs came from C7 and C1)
+Seed 0 reuses the C9 file of the first run (its process pairs and ordinary pairs came from C7 and C1)
 and builds C10 by swapping in the matching C5 pairs. Seeds 1 and 2 sample the 1,000 process pairs from that
 seed's C3 file and the 1,000 ordinary pairs from that seed's C1 file (random.Random(seed)).
 
-    python scripts/v2/make_mixture_pairs.py <data/generated dir> <seed-0 C9 file> <out dir>
+    python scripts/make_mixture_pairs.py <data/generated dir> <seed-0 C9 file> <out dir>
 """
 import json, random, sys
 from pathlib import Path

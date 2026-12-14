@@ -52,8 +52,8 @@ def load_keep(path: str | None, reg, required: bool = False) -> list[str]:
             raise KeyError(f"keep.json names unknown transforms: {missing}")
         return keep
     if required:
-        raise FileNotFoundError(f"no competence keep-list at {path!r}; run gate 1 first "
-                                "(GATES=1 bash scripts/10_gates.sh)")
+        raise FileNotFoundError(f"no competence keep-list at {path!r}; run "
+                                "python -m pno.eval.competence first (see README.md)")
     print(f"[build] WARNING: no competence keep-list at {path!r}; using every transform that passes the "
           "content-sensitivity check (fine for smoke tests, not for the study)")
     from pno.catalog.base import sensitive_names

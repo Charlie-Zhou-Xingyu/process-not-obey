@@ -7,7 +7,7 @@ The full raw outputs are too large for git. This script needs them (server_resul
 It writes
   results/samples/secfid_seed1.jsonl  - the first 10 SecFid items of each task (by id), answered by the four seed-1
                                         DPO+SFT models of the two matched comparisons, with the SecFid labels;
-  results/samples/sep_blind_check.jsonl - the 400 SEP outputs of the blind check in Section 5.4 of Report V2,
+  results/samples/sep_blind_check.jsonl - 400 SEP outputs labeled without the model name,
                                         with the model, attack, label and a short note for each.
 """
 import argparse
